@@ -1,0 +1,215 @@
+basePath: /
+definitions:
+  cremation_oven_internal_dto_logs.LogEntry:
+    properties:
+      event:
+        type: string
+      id:
+        type: integer
+      level:
+        type: string
+      message:
+        type: string
+      timestamp:
+        type: string
+    type: object
+  cremation_oven_internal_dto_oven.OperationRequest:
+    properties:
+      action:
+        type: string
+      duration_minutes:
+        type: integer
+      id:
+        type: integer
+      target_temperature:
+        type: number
+    type: object
+  cremation_oven_internal_dto_oven.Oven:
+    properties:
+      created_at:
+        type: string
+      error_message:
+        type: string
+      id:
+        type: integer
+      is_running:
+        type: boolean
+      last_updated:
+        type: string
+      mode:
+        $ref: '#/definitions/cremation_oven_internal_entity_oven.Mode'
+      remaining_time:
+        type: integer
+      target_temperature:
+        type: number
+      temperature:
+        type: number
+    type: object
+  cremation_oven_internal_entity_oven.Mode:
+    enum:
+    - standby
+    - heating
+    - cooling
+    - error
+    type: string
+    x-enum-varnames:
+    - ModeStandby
+    - ModeHeating
+    - ModeCooling
+    - ModeError
+info:
+  contact: {}
+  title: Cremation Oven API
+  version: "2.0"
+paths:
+  /api/v1/logs:
+    get:
+      consumes:
+      - application/json
+      description: Get filtered logs of oven operations
+      parameters:
+      - description: Start date (RFC3339 format)
+        in: query
+        name: start_date
+        type: string
+      - description: End date (RFC3339 format)
+        in: query
+        name: end_date
+        type: string
+      - description: Log level (INFO, ERROR, WARN)
+        in: query
+        name: level
+        type: string
+      - description: Event type
+        in: query
+        name: event
+        type: string
+      - description: Limit number of results
+        in: query
+        name: limit
+        type: integer
+      - description: Offset for pagination
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/cremation_oven_internal_dto_logs.LogEntry'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Get operation logs
+      tags:
+      - logs
+  /api/v1/oven/operation:
+    post:
+      consumes:
+      - application/json
+      description: Start heating or stop current operation
+      parameters:
+      - description: Operation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/cremation_oven_internal_dto_oven.OperationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Start or stop oven operation
+      tags:
+      - oven
+  /api/v1/ovens:
+    get:
+      consumes:
+      - application/json
+      description: Get current status of the crematorium ovens
+      parameters:
+      - description: Number of items to return
+        in: query
+        name: limit
+        type: integer
+      - description: Offset for pagination
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/cremation_oven_internal_dto_oven.Oven'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Get ovens
+      tags:
+      - oven
+  /api/v1/ovens/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get current status of the crematorium oven by id
+      parameters:
+      - description: Oven ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/cremation_oven_internal_dto_oven.Oven'
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Get oven by id
+      tags:
+      - oven
+  /api/v1/ovens/create:
+    get:
+      consumes:
+      - application/json
+      description: Create new crematorium oven
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/cremation_oven_internal_dto_oven.Oven'
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Create new oven
+      tags:
+      - oven
+swagger: "2.0"
